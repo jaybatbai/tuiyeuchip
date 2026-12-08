@@ -913,7 +913,7 @@ function renderCouponsSection() {
     .map((cp) => {
       const isUsed = Boolean(cp.used);
       return `
-        <div class="relative rounded-2xl p-4 border-2 border-dashed transition-all ${
+        <div class="coupon-ticket relative rounded-2xl p-4 border-2 border-dashed transition-all ${
           isUsed
             ? "bg-gray-50 border-gray-200 opacity-80"
             : "bg-gradient-to-br from-pink-50/90 to-purple-50/80 border-pink-300 shadow-sm hover:shadow-md"

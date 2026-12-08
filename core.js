@@ -609,6 +609,21 @@ function setupPasscodeSlots() {
   });
 }
 
+// Điện thoại mặc định hiện bàn phím số; bấm để chuyển sang bàn phím chữ
+// (cho mật khẩu có chữ cái).
+function togglePasscodeKeyboard() {
+  const slots = document.querySelectorAll(".passcode-digit");
+  const toText = slots[0] && slots[0].getAttribute("inputmode") === "numeric";
+  slots.forEach((s) => s.setAttribute("inputmode", toText ? "text" : "numeric"));
+  const btn = document.getElementById("gate-keyboard-toggle");
+  if (btn) btn.textContent = toText ? "🔢 Bàn phím số" : "⌨️ Bàn phím chữ";
+  const target = Array.from(slots).find((s) => !s.value) || slots[0];
+  if (target) {
+    target.blur();
+    target.focus();
+  }
+}
+
 function getPasscodeValue() {
   return Array.from(document.querySelectorAll(".passcode-digit"))
     .map((s) => s.value.trim())
@@ -670,7 +685,11 @@ async function unlockGate() {
 
   isUnlocking = true;
   const unlockBtn = document.getElementById("gate-unlock-btn");
+  const unlockLabel = document.getElementById("gate-unlock-label");
   if (unlockBtn) unlockBtn.disabled = true;
+  if (unlockBtn) unlockBtn.classList.add("opacity-70", "cursor-wait");
+  if (unlockLabel) unlockLabel.textContent = "Đang mở phong bì...";
+  document.getElementById("gate-error-msg").classList.add("hidden");
 
   try {
     let result = { ok: false };
@@ -707,6 +726,8 @@ async function unlockGate() {
   } finally {
     isUnlocking = false;
     if (unlockBtn) unlockBtn.disabled = false;
+    if (unlockBtn) unlockBtn.classList.remove("opacity-70", "cursor-wait");
+    if (unlockLabel) unlockLabel.textContent = "Mở Phong Bì";
   }
 }
 
