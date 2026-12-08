@@ -122,6 +122,19 @@ function renderBinderSection() {
     statsEl.textContent = `${allCards.length} lá • ${totalPages} trang`;
   }
 
+  // Em xem binder trống: hiện lời nhắn thay vì 20 ô "Trống"
+  if (!isEdit && allCards.length === 0) {
+    grid.innerHTML = `
+      <div class="col-span-full py-10 px-4 text-center">
+        <div class="text-4xl mb-2">🎴</div>
+        <div class="font-bold text-sm text-pink-600">Binder đang chờ những lá bài đầu tiên</div>
+        <div class="text-xs text-gray-500 mt-1">Anh đang sưu tầm, em quay lại sau nhé ✨</div>
+      </div>
+    `;
+    if (paginationEl) paginationEl.innerHTML = "";
+    return;
+  }
+
   const startIdx = (binderCurrentPage - 1) * BINDER_CARDS_PER_PAGE;
   const pageCards = allCards.slice(startIdx, startIdx + BINDER_CARDS_PER_PAGE);
 

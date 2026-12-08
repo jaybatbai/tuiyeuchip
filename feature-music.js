@@ -9,7 +9,91 @@ let ytPlayer = null;
 let ytApiReady = false;
 let pendingAutoPlay = false;
 let musicProgressTimer = null;
-const htmlAudio = new Audio();
+const htmlAudio = createHowlerAudio();
+
+// -------------------------------------------------------------------------
+// Bộ phát link audio trực tiếp dùng Howler.js (ổn định hơn trên điện thoại,
+// có hiệu ứng fade-in). Giữ nguyên "giao diện" giống thẻ <audio> để phần
+// còn lại của trình phát không phải đổi. Nếu Howler không tải được thì
+// quay về thẻ <audio> mặc định.
+// -------------------------------------------------------------------------
+function createHowlerAudio() {
+  if (typeof Howl === "undefined") return new Audio();
+
+  const FADE_IN_MS = 700;
+  const listeners = { ended: [], error: [] };
+  const emit = (type) => listeners[type].forEach((fn) => fn());
+  let howl = null;
+  let src = "";
+
+  return {
+    addEventListener(type, fn) {
+      if (listeners[type]) listeners[type].push(fn);
+    },
+    get src() {
+      return src;
+    },
+    set src(url) {
+      if (url === src) return;
+      if (howl) {
+        howl.unload();
+        howl = null;
+      }
+      src = url || "";
+      if (!src) return;
+      const hasKnownExt = /\.(mp3|m4a|aac|ogg|oga|opus|wav|webm|flac)(\?|#|$)/i.test(src);
+      howl = new Howl({
+        src: [src],
+        html5: true, // phát dạng stream, không cần tải hết file trước
+        format: hasKnownExt ? undefined : ["mp3"],
+        onend: () => emit("ended"),
+        onloaderror: () => emit("error")
+      });
+    },
+    play() {
+      const h = howl;
+      if (!h) return Promise.reject(new Error("Chưa có link nhạc"));
+      return new Promise((resolve, reject) => {
+        const cleanup = () => {
+          h.off("play", onPlay);
+          h.off("loaderror", onError);
+          h.off("playerror", onError);
+        };
+        const onPlay = () => {
+          cleanup();
+          resolve();
+        };
+        const onError = () => {
+          cleanup();
+          reject(new Error("Không phát được"));
+        };
+        h.once("play", onPlay);
+        h.once("loaderror", onError);
+        h.once("playerror", onError);
+        if (h.playing()) {
+          onPlay();
+          return;
+        }
+        h.volume(0);
+        const id = h.play();
+        h.fade(0, 1, FADE_IN_MS, id);
+      });
+    },
+    pause() {
+      if (howl) howl.pause();
+    },
+    get currentTime() {
+      const pos = howl ? howl.seek() : 0;
+      return typeof pos === "number" ? pos : 0;
+    },
+    set currentTime(sec) {
+      if (howl) howl.seek(sec);
+    },
+    get duration() {
+      return howl ? howl.duration() || 0 : 0;
+    }
+  };
+}
 
 function initMusicPlayer() {
   if (!window.YT) {

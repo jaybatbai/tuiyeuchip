@@ -14,6 +14,20 @@ const FIREBASE_CONFIG = {
 const FIRESTORE_DOC_PATH = "scrapbooks/main_scrapbook";
 
 // =========================================================================
+// TÀI KHOẢN ĐĂNG NHẬP (FIREBASE AUTHENTICATION)
+// -------------------------------------------------------------------------
+// Mật khẩu KHÔNG còn nằm trong code hay trong dữ liệu nữa, mà do Firebase giữ.
+// Tạo 2 tài khoản trong Firebase Console > Authentication > Users:
+//   - AUTH_EMAILS.admin + mật khẩu riêng của anh (6–8 ký tự chữ/số)
+//   - AUTH_EMAILS.gf    + ngày yêu nhau dạng 8 số ddmmyyyy (VD: 01012025)
+// Email chỉ là "tên đăng nhập", không cần là email thật.
+// =========================================================================
+const AUTH_EMAILS = {
+  admin: "anh@tuiyeuchip.app",
+  gf: "chip@tuiyeuchip.app"
+};
+
+// =========================================================================
 // HÀM TIỆN ÍCH XỬ LÝ NGÀY GIỜ CHUẨN VIỆT NAM
 // =========================================================================
 function parseDateVN(dateStr) {
@@ -293,7 +307,6 @@ const DEFAULT_DATA = {
     startDate: "01/01/2025",
     eventName: "Kỷ niệm đặc biệt ✨",
     eventDate: "01/01/2027",
-    adminPassword: "1234",
     musicTitle: "Góc Nhạc Của Tụi Mình",
     musicSubtitle: "Nhạc của tụi mình 🎵"
   },
@@ -339,6 +352,9 @@ let appData = JSON.parse(JSON.stringify(DEFAULT_DATA));
 let userRole = null; // null | 'gf' | 'admin'
 let isAdminPreviewingGf = false;
 let db = null;
+let auth = null;
+let cloudUnsubscribe = null;
+let isUnlocking = false;
 
 // =========================================================================
 // KHỞI TẠO & KẾT NỐI FIREBASE CLOUD
@@ -358,7 +374,10 @@ function initApp() {
     if (FIREBASE_CONFIG && FIREBASE_CONFIG.apiKey && !FIREBASE_CONFIG.apiKey.includes("YOUR_")) {
       firebase.initializeApp(FIREBASE_CONFIG);
       db = firebase.firestore();
-      listenToCloudData();
+      auth = firebase.auth();
+      // Không nhớ đăng nhập: mỗi lần mở trang đều phải nhập mật khẩu
+      auth.setPersistence(firebase.auth.Auth.Persistence.NONE).catch(() => {});
+      setCloudStatus(false, "Chờ mở khoá...");
     } else {
       setCloudStatus(false, "Chế độ Offline (Local)");
       loadLocalFallback();
@@ -381,9 +400,15 @@ function setCloudStatus(connected, text) {
 }
 
 function listenToCloudData() {
+  if (cloudUnsubscribe) cloudUnsubscribe();
   const docRef = db.doc(FIRESTORE_DOC_PATH);
-  docRef.onSnapshot(
+  let resolveFirst;
+  const firstLoad = new Promise((resolve) => (resolveFirst = resolve));
+  // Không chờ mạng quá 6 giây, sau đó cứ vào trang và đồng bộ tiếp
+  setTimeout(() => resolveFirst(), 6000);
+  cloudUnsubscribe = docRef.onSnapshot(
     (docSnap) => {
+      resolveFirst();
       setCloudStatus(true, "Đã kết nối Cloud ✨");
       if (docSnap.exists) {
         const remote = docSnap.data();
@@ -403,11 +428,13 @@ function listenToCloudData() {
       refreshAllUI();
     },
     (error) => {
+      resolveFirst();
       console.error("Firestore read error:", error);
-      setCloudStatus(false, "Chưa bật Firestore Rules");
+      setCloudStatus(false, "Không có quyền đọc Cloud (kiểm tra Rules)");
       loadLocalFallback();
     }
   );
+  return firstLoad;
 }
 
 function loadLocalFallback() {
@@ -431,6 +458,8 @@ function loadLocalFallback() {
 }
 
 async function saveAppData() {
+  // Mật khẩu cũ từng được lưu lẫn trong dữ liệu: xoá hẳn đi
+  if (appData.profile) delete appData.profile.adminPassword;
   const serialized = JSON.stringify(appData);
   if (serialized.length > 950000) {
     alert("Dung lượng dữ liệu (ảnh) đã chạm giới hạn lưu trữ đám mây (1MB). Anh hãy xóa bớt ảnh cũ trên thẻ kỷ niệm trước khi lưu thêm nhé!");
@@ -439,7 +468,7 @@ async function saveAppData() {
 
   localStorage.setItem("love_scrapbook_fallback", serialized);
 
-  if (db) {
+  if (db && auth && auth.currentUser) {
     try {
       setCloudStatus(true, "Đang đồng bộ...");
       await db.doc(FIRESTORE_DOC_PATH).set(appData);
@@ -540,9 +569,7 @@ function setupPasscodeSlots() {
         slots[idx + 1].focus();
       }
 
-      const currentCode = getPasscodeValue();
-      const adminPass = String(appData.profile.adminPassword || "1234").trim();
-      if (currentCode === adminPass || currentCode.length === slots.length) {
+      if (getPasscodeValue().length === slots.length) {
         unlockGate();
       }
     });
@@ -575,11 +602,26 @@ function setupPasscodeSlots() {
       const nextFocus = Math.min(pasted.length, slots.length - 1);
       slots[nextFocus].focus();
 
-      if (pasted.length === slots.length || pasted === String(appData.profile.adminPassword || "1234").trim()) {
+      if (pasted.length === slots.length) {
         unlockGate();
       }
     });
   });
+}
+
+// Điện thoại mặc định hiện bàn phím số; bấm để chuyển sang bàn phím chữ
+// (cho mật khẩu có chữ cái).
+function togglePasscodeKeyboard() {
+  const slots = document.querySelectorAll(".passcode-digit");
+  const toText = slots[0] && slots[0].getAttribute("inputmode") === "numeric";
+  slots.forEach((s) => s.setAttribute("inputmode", toText ? "text" : "numeric"));
+  const btn = document.getElementById("gate-keyboard-toggle");
+  if (btn) btn.textContent = toText ? "🔢 Bàn phím số" : "⌨️ Bàn phím chữ";
+  const target = Array.from(slots).find((s) => !s.value) || slots[0];
+  if (target) {
+    target.blur();
+    target.focus();
+  }
 }
 
 function getPasscodeValue() {
@@ -601,39 +643,92 @@ function isEditingAllowed() {
   return userRole === "admin" && !isAdminPreviewingGf;
 }
 
-function unlockGate() {
-  const slots = document.querySelectorAll(".passcode-digit");
+function toPasswordDate(rawInput) {
+  // Chuẩn hoá ngày về dạng 8 số ddmmyyyy để làm mật khẩu của em
+  const d = parseDateVN(rawInput);
+  if (!d) return null;
+  const pad = (n) => String(n).padStart(2, "0");
+  return `${pad(d.getDate())}${pad(d.getMonth() + 1)}${d.getFullYear()}`;
+}
+
+async function tryFirebaseSignIn(email, password) {
+  try {
+    await auth.signInWithEmailAndPassword(email, password);
+    return { ok: true };
+  } catch (err) {
+    return { ok: false, code: err && err.code };
+  }
+}
+
+function showGateError(message) {
   const errorEl = document.getElementById("gate-error-msg");
-  const rawInput = getPasscodeValue();
-
-  if (!rawInput) return;
-
-  const adminPass = String(appData.profile.adminPassword || "1234").trim();
-  if (rawInput === adminPass) {
-    userRole = "admin";
-    isAdminPreviewingGf = false;
-    enterApp();
-    return;
-  }
-
-  const savedStartDate = parseDateVN(appData.profile.startDate);
-  const inputStartDate = parseDateVN(rawInput);
-
-  if (
-    savedStartDate &&
-    inputStartDate &&
-    savedStartDate.getDate() === inputStartDate.getDate() &&
-    savedStartDate.getMonth() === inputStartDate.getMonth() &&
-    savedStartDate.getFullYear() === inputStartDate.getFullYear()
-  ) {
-    userRole = "gf";
-    isAdminPreviewingGf = false;
-    enterApp();
-    return;
-  }
-
+  if (message) errorEl.textContent = message;
   errorEl.classList.remove("hidden");
-  slots.forEach((s) => s.classList.add("border-rose-400"));
+  document.querySelectorAll(".passcode-digit").forEach((s) => s.classList.add("border-rose-400"));
+}
+
+async function unlockGate() {
+  const rawInput = getPasscodeValue();
+  if (!rawInput || isUnlocking) return;
+
+  // Chế độ offline (không có Firebase): so ngày yêu nhau trên máy như trước
+  if (!auth) {
+    if (toPasswordDate(rawInput) && toPasswordDate(rawInput) === toPasswordDate(appData.profile.startDate)) {
+      userRole = "gf";
+      isAdminPreviewingGf = false;
+      enterApp();
+    } else {
+      showGateError("Mật khẩu chưa chính xác rồi, thử nhớ lại xem nào! 🥺");
+    }
+    return;
+  }
+
+  isUnlocking = true;
+  const unlockBtn = document.getElementById("gate-unlock-btn");
+  const unlockLabel = document.getElementById("gate-unlock-label");
+  if (unlockBtn) unlockBtn.disabled = true;
+  if (unlockBtn) unlockBtn.classList.add("opacity-70", "cursor-wait");
+  if (unlockLabel) unlockLabel.textContent = "Đang mở phong bì...";
+  document.getElementById("gate-error-msg").classList.add("hidden");
+
+  try {
+    let result = { ok: false };
+    let role = null;
+
+    // 1) Thử mật khẩu của anh (Firebase yêu cầu tối thiểu 6 ký tự)
+    if (rawInput.length >= 6) {
+      result = await tryFirebaseSignIn(AUTH_EMAILS.admin, rawInput);
+      if (result.ok) role = "admin";
+    }
+
+    // 2) Thử ngày yêu nhau của em
+    const datePass = toPasswordDate(rawInput);
+    if (!result.ok && result.code !== "auth/too-many-requests" && datePass) {
+      result = await tryFirebaseSignIn(AUTH_EMAILS.gf, datePass);
+      if (result.ok) role = "gf";
+    }
+
+    if (!result.ok) {
+      if (result.code === "auth/too-many-requests") {
+        showGateError("Nhập sai nhiều lần quá, đợi một lát rồi thử lại nhé! ⏳");
+      } else if (result.code === "auth/network-request-failed") {
+        showGateError("Không có mạng, kiểm tra kết nối rồi thử lại nhé! 📶");
+      } else {
+        showGateError("Mật khẩu chưa chính xác rồi, thử nhớ lại xem nào! 🥺");
+      }
+      return;
+    }
+
+    userRole = role;
+    isAdminPreviewingGf = false;
+    await listenToCloudData();
+    enterApp();
+  } finally {
+    isUnlocking = false;
+    if (unlockBtn) unlockBtn.disabled = false;
+    if (unlockBtn) unlockBtn.classList.remove("opacity-70", "cursor-wait");
+    if (unlockLabel) unlockLabel.textContent = "Mở Phong Bì";
+  }
 }
 
 function enterApp() {
@@ -653,6 +748,14 @@ function enterApp() {
 
 function lockGate() {
   userRole = null;
+  if (cloudUnsubscribe) {
+    cloudUnsubscribe();
+    cloudUnsubscribe = null;
+  }
+  if (auth) {
+    auth.signOut().catch(() => {});
+    setCloudStatus(false, "Chờ mở khoá...");
+  }
   isAdminPreviewingGf = false;
   if (typeof pauseMusic === "function") pauseMusic();
   document.getElementById("gate-error-msg").classList.add("hidden");
