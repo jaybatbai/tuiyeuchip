@@ -16,6 +16,14 @@ const FIRESTORE_DOC_PATH = "scrapbooks/main_scrapbook";
 // =========================================================================
 // HÀM TIỆN ÍCH XỬ LÝ NGÀY GIỜ CHUẨN VIỆT NAM
 // =========================================================================
+// Trả về null nếu ngày không tồn tại (vd 31/02), thay vì để Date tự "tràn" sang tháng sau
+function buildValidDate(year, month, day) {
+  const d = new Date(year, month, day);
+  if (isNaN(d.getTime())) return null;
+  if (d.getFullYear() !== year || d.getMonth() !== month || d.getDate() !== day) return null;
+  return d;
+}
+
 function parseDateVN(dateStr) {
   if (!dateStr) return null;
   const clean = String(dateStr).trim();
@@ -25,8 +33,7 @@ function parseDateVN(dateStr) {
     const day = parseInt(vnMatch[1], 10);
     const month = parseInt(vnMatch[2], 10) - 1;
     const year = parseInt(vnMatch[3], 10);
-    const d = new Date(year, month, day);
-    return isNaN(d.getTime()) ? null : d;
+    return buildValidDate(year, month, day);
   }
 
   const compactMatch = clean.match(/^(\d{2})(\d{2})(\d{4})$/);
@@ -34,8 +41,7 @@ function parseDateVN(dateStr) {
     const day = parseInt(compactMatch[1], 10);
     const month = parseInt(compactMatch[2], 10) - 1;
     const year = parseInt(compactMatch[3], 10);
-    const d = new Date(year, month, day);
-    return isNaN(d.getTime()) ? null : d;
+    return buildValidDate(year, month, day);
   }
 
   const isoMatch = clean.match(/^(\d{4})[\/\-\.](\d{1,2})[\/\-\.](\d{1,2})$/);
@@ -43,8 +49,7 @@ function parseDateVN(dateStr) {
     const year = parseInt(isoMatch[1], 10);
     const month = parseInt(isoMatch[2], 10) - 1;
     const day = parseInt(isoMatch[3], 10);
-    const d = new Date(year, month, day);
-    return isNaN(d.getTime()) ? null : d;
+    return buildValidDate(year, month, day);
   }
 
   return null;
@@ -540,9 +545,10 @@ function setupPasscodeSlots() {
         slots[idx + 1].focus();
       }
 
+      // Chỉ tự mở khi đã điền đủ tất cả các ô; mật khẩu ngắn hơn thì bấm Enter.
+      // (Không tự mở khi phần đầu khớp mật khẩu admin, tránh việc gõ ngày kỷ niệm lại vào nhầm quyền admin.)
       const currentCode = getPasscodeValue();
-      const adminPass = String(appData.profile.adminPassword || "1234").trim();
-      if (currentCode === adminPass || currentCode.length === slots.length) {
+      if (currentCode.length === slots.length) {
         unlockGate();
       }
     });
@@ -741,12 +747,13 @@ function triggerHeartConfetti() {
 }
 
 function escapeHtml(str) {
-  if (!str) return "";
+  if (!str && str !== 0) return "";
   return String(str)
     .replace(/&/g, "&amp;")
     .replace(/</g, "&lt;")
     .replace(/>/g, "&gt;")
-    .replace(/"/g, "&quot;");
+    .replace(/"/g, "&quot;")
+    .replace(/'/g, "&#39;");
 }
 
 window.addEventListener("DOMContentLoaded", initApp);

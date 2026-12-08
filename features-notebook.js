@@ -16,6 +16,11 @@ let isRenderingTopicPanel = false;
 let topicNewItemDraft = "";
 const TOPIC_COLLAPSE_LIMIT = 6;
 
+// encodeURIComponent không mã hóa dấu ' nên phải tự thay, vì giá trị nằm trong chuỗi onclick='...'
+function encodeForOnclick(str) {
+  return encodeURIComponent(str).replace(/'/g, "%27");
+}
+
 function safeDecode(str) {
   try {
     return decodeURIComponent(str);
@@ -252,7 +257,7 @@ function renderTopicsSection() {
           .map((g, gIdx) => {
             const gCount = filteredItems.filter((it) => it.group === g).length;
             const isSelected = activeSubGroupFilter === g;
-            const encodedG = encodeURIComponent(g);
+            const encodedG = encodeForOnclick(g);
             const canMoveLeft = gIdx > 0;
             const canMoveRight = gIdx < groupList.length - 1;
 
@@ -411,7 +416,7 @@ function renderTopicsSection() {
             const editBucketBtnHtml =
               isEdit && bucket.isRealGroup
                 ? `<button
-                    onclick="editTopicSubGroup('${activeTopic.id}', '${encodeURIComponent(bucket.title)}')"
+                    onclick="editTopicSubGroup('${activeTopic.id}', '${encodeForOnclick(bucket.title)}')"
                     class="p-1 rounded-full text-pink-500 hover:bg-pink-100 transition"
                     title="Đổi tên danh mục này"
                   >

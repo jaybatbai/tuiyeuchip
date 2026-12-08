@@ -159,7 +159,7 @@ function renderRevealedCard(mem, animate = true) {
 
   const imageHtml = mem.image
     ? `<div class="mb-4 rounded-xl overflow-hidden bg-pink-50 border border-pink-100">
-         <img src="${mem.image}" alt="${escapeHtml(mem.title)}" class="w-full max-h-80 object-cover mx-auto" />
+         <img src="${escapeHtml(mem.image)}" alt="${escapeHtml(mem.title)}" class="w-full max-h-80 object-cover mx-auto" />
        </div>`
     : "";
 

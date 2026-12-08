@@ -339,3 +339,9 @@ main button:active,
 ::-webkit-scrollbar-thumb:hover {
   background: #f472b6;
 }
+
+/* Viền focus rõ ràng khi dùng bàn phím */
+button:focus-visible, a:focus-visible, input:focus-visible, select:focus-visible, textarea:focus-visible {
+  outline: 2px solid #ec4899;
+  outline-offset: 2px;
+}

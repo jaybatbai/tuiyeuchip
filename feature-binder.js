@@ -138,7 +138,7 @@ function renderBinderSection() {
       let imageContent = "";
       if (resolvedImg) {
         imageContent = `<img
-             src="${resolvedImg}"
+             src="${escapeHtml(resolvedImg)}"
              alt="${cardLabel}"
              class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-[1.04]"
            />`;
@@ -334,7 +334,7 @@ function openPokemonZoomModal(cardId) {
 
   const imgHtml = resolvedImg
     ? `<img
-         src="${resolvedImg}"
+         src="${escapeHtml(resolvedImg)}"
          alt="${escapeHtml(card.name || "Pokémon Card")}"
          class="w-full h-full object-cover"
        />`
@@ -577,7 +577,7 @@ function renderStagedBinderImages() {
     .map(
       (item, idx) => `
       <div class="relative group rounded-xl overflow-hidden border-2 border-pink-200 bg-pink-50 aspect-[5/7] shadow-2xs">
-        <img src="${item.dataUrl}" alt="Ảnh ${idx + 1}" class="w-full h-full object-cover" />
+        <img src="${escapeHtml(item.dataUrl)}" alt="Ảnh ${idx + 1}" class="w-full h-full object-cover" />
         <span class="absolute bottom-1 left-1 px-1.5 py-0.5 rounded bg-black/65 text-white text-[9px] font-bold">
           #${idx + 1}
         </span>
