@@ -484,7 +484,7 @@ function openProfileModal() {
   if (startEl) startEl.value = formatDateVN(appData.profile.startDate) || "01/01/2025";
   if (eventNameEl) eventNameEl.value = appData.profile.eventName || "";
   if (eventDateEl) eventDateEl.value = formatDateVN(appData.profile.eventDate) || "";
-  if (passEl) passEl.value = appData.profile.adminPassword || "";
+  if (passEl) passEl.value = "";
 
   document.getElementById("modal-profile").classList.remove("hidden");
   lucide.createIcons();
@@ -531,13 +531,42 @@ async function saveProfile() {
   }
   appData.profile.eventDate = rawEvent ? formatDateVN(rawEvent) : "";
 
+  const oldStartPass = typeof toPasswordDate === "function" ? toPasswordDate(appData.profile.startDate) : null;
+
   const newPass = newPassEl ? newPassEl.value.trim() : "";
   if (newPass) {
-    appData.profile.adminPassword = newPass;
+    if (!/^[a-zA-Z0-9]{6,8}$/.test(newPass)) {
+      alert("Mật khẩu mới của anh phải gồm 6–8 ký tự chữ hoặc số (vừa 8 ô nhập).");
+      return;
+    }
+    if (typeof auth === "undefined" || !auth || !auth.currentUser) {
+      alert("Chưa đăng nhập Firebase nên chưa đổi được mật khẩu.");
+      return;
+    }
+    try {
+      await auth.currentUser.updatePassword(newPass);
+      alert("Đã đổi mật khẩu của anh! Lần sau mở khoá bằng mật khẩu mới nhé.");
+    } catch (err) {
+      console.error("Update password error:", err);
+      if (err && err.code === "auth/requires-recent-login") {
+        alert("Firebase cần anh đăng nhập lại rồi mới cho đổi mật khẩu. Hãy Khoá Lại, mở lại rồi đổi ngay nhé.");
+      } else {
+        alert("Không đổi được mật khẩu: " + (err && err.message ? err.message : err));
+      }
+      return;
+    }
   }
 
   closeProfileModal();
   await saveAppData();
+
+  const newStartPass = typeof toPasswordDate === "function" ? toPasswordDate(appData.profile.startDate) : null;
+  if (oldStartPass && newStartPass && oldStartPass !== newStartPass) {
+    alert(
+      "Anh vừa đổi ngày yêu nhau. Nhớ vào Firebase Console > Authentication > Users, " +
+      "đổi mật khẩu tài khoản của em thành " + newStartPass + " thì em mới mở được nhé!"
+    );
+  }
 }
 
 function toggleSecretLetter() {
