@@ -24,7 +24,7 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@1.89.0"></script>
   <!-- Custom CSS -->
-  <link rel="stylesheet" href="style.css?v=20261209a" />
+  <link rel="stylesheet" href="style.css?v=20261209c" />
 </head>
 <body class="min-h-screen relative pb-28">
 
@@ -51,7 +51,7 @@
         </span>
 
         <h1 class="font-handwriting text-4xl sm:text-5xl font-bold text-pink-600 mb-2">
-          Gửi Riêng Cho Em ✨
+          Gửi Riêng Cho Em&nbsp;✨
         </h1>
 
         <p class="text-xs sm:text-sm text-gray-500 leading-relaxed mb-6">
@@ -103,20 +103,20 @@
 
     <!-- Top Navigation Bar (CHỈ HIỆN KHI ĐĂNG NHẬP BẰNG MẬT KHẨU CỦA ANH) -->
     <nav id="admin-top-nav" class="admin-only hidden sticky top-0 z-40 bg-white/85 backdrop-blur-md border-b border-pink-100 px-4 py-3">
-      <div class="max-w-3xl mx-auto flex flex-wrap items-center justify-between gap-2">
+      <div class="max-w-3xl mx-auto flex items-center justify-between gap-2">
         <!-- Cloud Status Badge -->
-        <div id="cloud-status" class="flex items-center gap-1.5 text-xs font-semibold px-3 py-1.5 rounded-full bg-pink-50 text-pink-600 border border-pink-200">
+        <div id="cloud-status" title="Trạng thái Cloud" class="flex items-center gap-1.5 text-xs font-semibold px-2.5 sm:px-3 py-1.5 rounded-full bg-pink-50 text-pink-600 border border-pink-200">
           <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse" id="cloud-dot"></span>
-          <span id="cloud-text">Đang kết nối Cloud...</span>
+          <span id="cloud-text" class="hidden sm:inline">Đang kết nối Cloud...</span>
         </div>
 
         <!-- Admin Preview / Lock Controls -->
         <div class="flex items-center gap-2">
-          <button id="btn-preview-gf" onclick="toggleAdminPreview()" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-pink-100 text-pink-700 hover:bg-pink-200 flex items-center gap-1.5">
-            <i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem Thử Giao Diện Của Em
+          <button id="btn-preview-gf" onclick="toggleAdminPreview()" class="px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-pink-100 text-pink-700 hover:bg-pink-200 flex items-center gap-1.5">
+            <i data-lucide="eye" class="w-3.5 h-3.5"></i> <span class="sm:hidden">Xem như em</span><span class="hidden sm:inline">Xem Thử Giao Diện Của Em</span>
           </button>
-          <button onclick="lockGate()" class="px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-gray-100 text-gray-600 hover:bg-gray-200 flex items-center gap-1.5" title="Đóng lại phong bì">
-            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Khóa Lại
+          <button onclick="lockGate()" class="px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-gray-100 text-gray-600 hover:bg-gray-200 flex items-center gap-1.5 shrink-0" title="Đóng lại phong bì">
+            <i data-lucide="lock" class="w-3.5 h-3.5"></i> Khóa
           </button>
         </div>
       </div>
@@ -134,7 +134,7 @@
             </h2>
             <p class="text-xs text-gray-500">Mọi thay đổi tự động lưu lên Cloud để em xem bất cứ lúc nào.</p>
           </div>
-          <div class="flex flex-wrap items-center gap-2">
+          <div class="w-full sm:w-auto grid grid-cols-2 sm:flex sm:flex-wrap items-stretch gap-2">
             <button onclick="openMemoryModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold shadow hover:opacity-95 transition flex items-center gap-1.5">
               <i data-lucide="plus-circle" class="w-4 h-4"></i> Thêm Thẻ Bí Mật
             </button>
@@ -151,7 +151,7 @@
               <i data-lucide="music" class="w-4 h-4"></i> Thêm Nhạc
             </button>
             <button onclick="toggleManageDrawer()" class="px-3.5 py-2 rounded-xl bg-pink-100 text-pink-700 text-xs font-bold hover:bg-pink-200 transition flex items-center gap-1.5">
-              <i data-lucide="list" class="w-4 h-4"></i> Quản Lý Thẻ (<span id="admin-count">0</span>)
+              <i data-lucide="list" class="w-4 h-4"></i> <span>Quản Lý Thẻ (<span id="admin-count">0</span>)</span>
             </button>
             <button onclick="toggleNotificationsDrawer()" class="relative px-3.5 py-2 rounded-xl bg-rose-50 text-rose-700 border border-rose-200 text-xs font-bold hover:bg-rose-100 transition flex items-center gap-1.5">
               <i data-lucide="bell" class="w-4 h-4"></i> Hoạt Động Của Em
@@ -190,7 +190,7 @@
 
           <div class="flex items-center justify-center gap-2">
             <h1 id="display-title" class="font-handwriting text-4xl sm:text-5xl font-bold text-pink-600 drop-shadow-sm">
-              Góc Nhỏ Về Chip 💖
+              Góc Nhỏ Về Chip&nbsp;💖
             </h1>
             <button onclick="openProfileModal()" class="admin-control hidden p-2 rounded-full bg-white text-pink-500 hover:bg-pink-50 shadow-sm border border-pink-100 transition" title="Chỉnh sửa thông tin & mật khẩu">
               <i data-lucide="pencil" class="w-4 h-4"></i>
@@ -240,7 +240,7 @@
               <i data-lucide="mail" class="w-6 h-6"></i>
             </div>
             <h3 class="font-handwriting text-3xl font-bold text-pink-600 mb-1">
-              Bức Thư Nhỏ Gửi Em 💌
+              Bức Thư Nhỏ Gửi Em&nbsp;💌
             </h3>
             <p class="text-xs text-pink-700/70 mb-4">
               Lời mở đầu anh viết riêng cho em trước khi lật giở từng trang sách...
@@ -278,7 +278,7 @@
                 <i data-lucide="book-open" class="w-3.5 h-3.5"></i> Mục Lục Cuốn Sách
               </span>
               <h2 class="font-handwriting text-3xl sm:text-4xl font-bold text-pink-600">
-                Em Muốn Mở Trang Nào Trước? 📖
+                Em Muốn Mở Trang Nào Trước?&nbsp;📖
               </h2>
               <p class="text-xs text-gray-500 mt-1">
                 Chọn một chương bên dưới để lật vào xem nhé (có thể lật nối tiếp từng trang bên trong)
@@ -301,7 +301,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h3 class="font-handwriting text-3xl font-bold text-pink-600 flex items-center gap-2">
-                Tất Tần Tật Về Em 📖
+                Tất Tần Tật Về Em&nbsp;📖
               </h3>
               <p class="text-xs text-pink-800/70">Những mảnh ghép nhỏ tạo nên cô gái của anh</p>
             </div>
@@ -341,7 +341,7 @@
               <div class="flex flex-wrap items-center justify-between gap-2 mb-4 pb-3 border-b border-pink-200/70">
                 <div>
                   <h3 class="font-handwriting text-3xl font-bold text-pink-600 flex items-center gap-2">
-                    Binder Thẻ Pokémon Của Em 🎴
+                    Binder Thẻ Pokémon Của Em&nbsp;🎴
                   </h3>
                   <p class="text-xs text-pink-800/70">
                     Chạm vào từng lá bài để ngắm rõ hơn nhé ✨
@@ -379,7 +379,7 @@
           <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
             <div>
               <h3 class="font-handwriting text-3xl font-bold text-pink-600 flex items-center gap-2">
-                Phiếu Đổi Quà Độc Quyền 🎟️
+                Phiếu Đổi Quà Độc Quyền&nbsp;🎟️
               </h3>
               <p class="text-xs text-pink-800/70">Bấm sử dụng bất cứ khi nào em muốn nhé (có hiệu lực vô thời hạn)</p>
             </div>
@@ -411,7 +411,7 @@
               <i data-lucide="sparkles" class="w-8 h-8 text-white"></i>
             </div>
             <h2 class="font-handwriting text-3xl sm:text-4xl font-bold mb-1">
-              Hộp Kỷ Niệm Bí Mật ✨
+              Hộp Kỷ Niệm Bí Mật&nbsp;✨
             </h2>
             <p class="text-xs sm:text-sm text-pink-50 max-w-md mx-auto mb-4">
               Có <strong id="mystery-total-count" class="underline decoration-wavy">0</strong> điều thú vị về em được giấu ở đây. Chạm để mở ngẫu nhiên từng thẻ nhé!
@@ -458,28 +458,31 @@
         <div id="yt-hidden-player"></div>
       </div>
 
-      <!-- Compact Floating Bar -->
-      <div id="music-compact-bar" class="bg-white/95 backdrop-blur-md border-2 border-pink-200 rounded-full px-3 py-2 shadow-xl flex items-center gap-2.5">
+      <!-- Compact Floating Button: đĩa nhạc nhỏ, bấm để mở trình phát -->
+      <div id="music-compact-bar" class="relative w-14 h-14">
         <button
+          type="button"
+          onclick="toggleMusicDrawer()"
+          id="music-compact-disc"
+          class="music-disc w-14 h-14 rounded-full shadow-lg ring-2 ring-white flex items-center justify-center transition hover:scale-105"
+          title="Mở trình phát nhạc"
+          aria-label="Mở trình phát nhạc"
+        >
+          <span class="w-4 h-4 rounded-full bg-white/90 ring-2 ring-pink-300"></span>
+          <span class="sr-only">
+            <span id="music-current-title">Chưa có bài hát</span>
+            <span id="music-current-artist"></span>
+          </span>
+        </button>
+        <button
+          type="button"
           onclick="togglePlayPause()"
           id="music-play-btn-compact"
-          class="w-9 h-9 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white flex items-center justify-center shadow-sm hover:opacity-95 transition shrink-0"
+          class="absolute -bottom-1 -left-1 w-7 h-7 rounded-full bg-gradient-to-r from-pink-500 to-rose-500 text-white flex items-center justify-center shadow-md ring-2 ring-white hover:opacity-95 transition"
           title="Phát / Tạm dừng"
+          aria-label="Phát / Tạm dừng"
         >
           <i data-lucide="play" class="w-4 h-4 fill-white"></i>
-        </button>
-
-        <div onclick="toggleMusicDrawer()" class="cursor-pointer min-w-0 max-w-[155px] sm:max-w-[200px]">
-          <div id="music-current-title" class="text-xs font-bold text-gray-800 truncate">Chưa có bài hát</div>
-          <div id="music-current-artist" class="text-[10px] text-pink-500 font-semibold truncate">Bấm để mở danh sách nhạc 🎵</div>
-        </div>
-
-        <button onclick="nextTrack()" class="p-1.5 rounded-full text-pink-500 hover:bg-pink-50 transition shrink-0" title="Bài tiếp theo">
-          <i data-lucide="skip-forward" class="w-4 h-4"></i>
-        </button>
-
-        <button onclick="toggleMusicDrawer()" class="p-1.5 rounded-full bg-pink-50 text-pink-600 hover:bg-pink-100 transition shrink-0" title="Mở danh sách phát">
-          <i data-lucide="list-music" class="w-4 h-4"></i>
         </button>
       </div>
 
@@ -890,7 +893,7 @@
   <!-- 10. Album Kỷ Niệm Lật Trang (StPageFlip) -->
   <div id="modal-memory-album" onclick="if(event.target === this) closeMemoryAlbum()" class="fixed inset-0 z-50 hidden bg-black/60 backdrop-blur-sm flex flex-col items-center justify-center p-3 overflow-y-auto">
     <div class="w-full max-w-3xl flex items-center justify-between mb-2 text-white">
-      <span class="font-handwriting text-2xl font-bold">Album Kỷ Niệm 📖</span>
+      <span class="font-handwriting text-2xl font-bold">Album Kỷ Niệm&nbsp;📖</span>
       <button type="button" onclick="closeMemoryAlbum()" class="p-2 rounded-full bg-white/15 hover:bg-white/25 transition" title="Đóng">
         <i data-lucide="x" class="w-5 h-5"></i>
       </button>
@@ -918,12 +921,12 @@
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@4.6.0/tsparticles.slim.bundle.min.js"></script>
   <!-- Modular App Scripts -->
-  <script src="core.js?v=20261209a"></script>
-  <script src="features-notebook.js?v=20261209a"></script>
-  <script src="features-memories.js?v=20261209a"></script>
-  <script src="feature-music.js?v=20261209a"></script>
-  <script src="feature-binder.js?v=20261209a"></script>
-  <script src="feature-book.js?v=20261209a"></script>
-  <script src="feature-extras.js?v=20261209a"></script>
+  <script src="core.js?v=20261209c"></script>
+  <script src="features-notebook.js?v=20261209c"></script>
+  <script src="features-memories.js?v=20261209c"></script>
+  <script src="feature-music.js?v=20261209c"></script>
+  <script src="feature-binder.js?v=20261209c"></script>
+  <script src="feature-book.js?v=20261209c"></script>
+  <script src="feature-extras.js?v=20261209c"></script>
 </body>
 </html>

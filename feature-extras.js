@@ -90,6 +90,9 @@ function wrapRenderProfileWithDuration() {
   if (typeof orig !== "function") return;
   window.renderProfile = function (...args) {
     orig.apply(this, args);
+    // Giữ emoji cuối tiêu đề dính với chữ, không rớt xuống dòng riêng
+    const titleEl = document.getElementById("display-title");
+    if (titleEl) titleEl.textContent = titleEl.textContent.replace(/ (\S+)$/, "\u00A0$1");
     const el = document.getElementById("start-date-display");
     const text = getTogetherDurationText(appData.profile.startDate);
     if (el && text) {

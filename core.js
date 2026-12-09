@@ -23,7 +23,7 @@ const FIRESTORE_DOC_PATH = "scrapbooks/main_scrapbook";
 // Email chỉ là "tên đăng nhập", không cần là email thật.
 // =========================================================================
 const AUTH_EMAILS = {
-  admin: "anh@tuiyeuchip.app",
+  admin: "khang@tuiyeuchip.app",
   gf: "chip@tuiyeuchip.app"
 };
 
@@ -803,12 +803,12 @@ function applyRoleVisibility() {
       adminControls.forEach((el) => el.classList.add("hidden"));
       document.getElementById("admin-manage-drawer").classList.add("hidden");
       document.getElementById("admin-notif-drawer").classList.add("hidden");
-      previewBtn.innerHTML = `<i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> Quay Lại Bảng Điều Khiển`;
-      previewBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-pink-500 text-white shadow-sm flex items-center gap-1.5";
+      previewBtn.innerHTML = `<i data-lucide="arrow-left" class="w-3.5 h-3.5"></i> <span class="sm:hidden">Quay lại</span><span class="hidden sm:inline">Quay Lại Bảng Điều Khiển</span>`;
+      previewBtn.className = "px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-pink-500 text-white shadow-sm flex items-center gap-1.5";
     } else {
       adminControls.forEach((el) => el.classList.remove("hidden"));
-      previewBtn.innerHTML = `<i data-lucide="eye" class="w-3.5 h-3.5"></i> Xem Thử Giao Diện Của Em`;
-      previewBtn.className = "px-3.5 py-1.5 rounded-full text-xs font-bold transition-all bg-pink-100 text-pink-700 hover:bg-pink-200 flex items-center gap-1.5";
+      previewBtn.innerHTML = `<i data-lucide="eye" class="w-3.5 h-3.5"></i> <span class="sm:hidden">Xem như em</span><span class="hidden sm:inline">Xem Thử Giao Diện Của Em</span>`;
+      previewBtn.className = "px-3 py-1.5 rounded-full text-xs font-bold transition-all bg-pink-100 text-pink-700 hover:bg-pink-200 flex items-center gap-1.5";
     }
   } else {
     adminNav.classList.add("hidden");

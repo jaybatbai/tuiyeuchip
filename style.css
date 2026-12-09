@@ -516,3 +516,40 @@ textarea:focus-visible {
     animation: none !important;
   }
 }
+
+/* Nút đĩa nhạc thu gọn (thay cho thanh nhạc dài) */
+.music-disc {
+  background:
+    radial-gradient(circle, transparent 0 9px, rgba(255, 255, 255, 0.18) 9px 10px, transparent 10px 14px,
+      rgba(255, 255, 255, 0.14) 14px 15px, transparent 15px 19px, rgba(255, 255, 255, 0.12) 19px 20px, transparent 20px),
+    conic-gradient(from 30deg, #ec4899, #f43f5e, #fb7185, #ec4899, #db2777, #ec4899);
+}
+.music-disc.is-playing {
+  animation: musicDiscSpin 4s linear infinite;
+}
+@keyframes musicDiscSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+#music-play-btn-compact svg {
+  width: 12px;
+  height: 12px;
+}
+@media (prefers-reduced-motion: reduce) {
+  .music-disc.is-playing {
+    animation: none;
+  }
+}
+
+/* Nút Bảng Điều Khiển trên điện thoại: căn trái, chữ thẳng hàng */
+@media (max-width: 639px) {
+  #admin-dashboard-panel .grid > button {
+    justify-content: flex-start;
+    text-align: left;
+    line-height: 1.25;
+  }
+  #admin-dashboard-panel .grid > button > svg {
+    flex-shrink: 0;
+  }
+}
