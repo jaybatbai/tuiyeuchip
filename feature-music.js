@@ -441,6 +441,8 @@ function updatePlayButtonsUI() {
   if (discIcon) {
     discIcon.className = isMusicPlaying ? "text-xl inline-block animate-spin" : "text-xl inline-block";
   }
+  const compactDisc = document.getElementById("music-compact-disc");
+  if (compactDisc) compactDisc.classList.toggle("is-playing", isMusicPlaying);
   lucide.createIcons();
 }
 
