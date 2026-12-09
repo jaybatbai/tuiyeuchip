@@ -563,8 +563,9 @@ async function saveProfile() {
   const newStartPass = typeof toPasswordDate === "function" ? toPasswordDate(appData.profile.startDate) : null;
   if (oldStartPass && newStartPass && oldStartPass !== newStartPass) {
     alert(
-      "Anh vừa đổi ngày yêu nhau. Nhớ vào Firebase Console > Authentication > Users, " +
-      "đổi mật khẩu tài khoản của em thành " + newStartPass + " thì em mới mở được nhé!"
+      "Anh vừa đổi ngày yêu nhau. Nếu mật khẩu của em đang là ngày yêu nhau, nhớ vào " +
+      "Firebase Console > Authentication > Users, đổi mật khẩu tài khoản của em thành " +
+      newStartPass + " nhé!"
     );
   }
 }

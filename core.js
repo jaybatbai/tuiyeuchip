@@ -692,29 +692,49 @@ async function unlockGate() {
   document.getElementById("gate-error-msg").classList.add("hidden");
 
   try {
-    let result = { ok: false };
-    let role = null;
-
-    // 1) Thử mật khẩu của anh (Firebase yêu cầu tối thiểu 6 ký tự)
+    // Lần lượt thử mã với tài khoản của anh, rồi của em.
+    // Mật khẩu của em có thể là mã bất kỳ, hoặc ngày yêu nhau (nhập kiểu nào cũng được).
+    const attempts = [];
     if (rawInput.length >= 6) {
-      result = await tryFirebaseSignIn(AUTH_EMAILS.admin, rawInput);
-      if (result.ok) role = "admin";
+      attempts.push({ role: "admin", email: AUTH_EMAILS.admin, password: rawInput });
+      attempts.push({ role: "gf", email: AUTH_EMAILS.gf, password: rawInput });
+    }
+    const datePass = toPasswordDate(rawInput);
+    if (datePass && datePass !== rawInput) {
+      attempts.push({ role: "gf", email: AUTH_EMAILS.gf, password: datePass });
     }
 
-    // 2) Thử ngày yêu nhau của em
-    const datePass = toPasswordDate(rawInput);
-    if (!result.ok && result.code !== "auth/too-many-requests" && datePass) {
-      result = await tryFirebaseSignIn(AUTH_EMAILS.gf, datePass);
-      if (result.ok) role = "gf";
+    const WRONG_PASSWORD_CODES = [
+      "auth/invalid-credential",
+      "auth/invalid-login-credentials",
+      "auth/wrong-password",
+      "auth/user-not-found"
+    ];
+
+    let result = { ok: false, code: "auth/invalid-credential" };
+    let role = null;
+    for (const attempt of attempts) {
+      result = await tryFirebaseSignIn(attempt.email, attempt.password);
+      if (result.ok) {
+        role = attempt.role;
+        break;
+      }
+      // Lỗi không phải do sai mật khẩu: dừng lại, thử tiếp cũng vô ích
+      if (!WRONG_PASSWORD_CODES.includes(result.code)) break;
     }
 
     if (!result.ok) {
-      if (result.code === "auth/too-many-requests") {
+      if (WRONG_PASSWORD_CODES.includes(result.code)) {
+        showGateError("Mật khẩu chưa chính xác rồi, thử nhớ lại xem nào! 🥺");
+      } else if (result.code === "auth/too-many-requests") {
         showGateError("Nhập sai nhiều lần quá, đợi một lát rồi thử lại nhé! ⏳");
       } else if (result.code === "auth/network-request-failed") {
         showGateError("Không có mạng, kiểm tra kết nối rồi thử lại nhé! 📶");
+      } else if (result.code === "auth/operation-not-allowed") {
+        showGateError("Firebase chưa bật đăng nhập Email/Password (Authentication > Sign-in method).");
       } else {
-        showGateError("Mật khẩu chưa chính xác rồi, thử nhớ lại xem nào! 🥺");
+        console.error("Firebase sign-in error:", result.code);
+        showGateError("Không mở được phong bì (lỗi: " + (result.code || "không rõ") + ").");
       }
       return;
     }
