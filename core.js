@@ -23,7 +23,7 @@ const FIRESTORE_DOC_PATH = "scrapbooks/main_scrapbook";
 // Email chỉ là "tên đăng nhập", không cần là email thật.
 // =========================================================================
 const AUTH_EMAILS = {
-  admin: "anh@tuiyeuchip.app",
+  admin: "khang@tuiyeuchip.app",
   gf: "chip@tuiyeuchip.app"
 };
 

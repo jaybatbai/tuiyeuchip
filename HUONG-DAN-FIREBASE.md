@@ -17,7 +17,7 @@ Firebase Console → dự án `tuiyeuchip-b8f34` → **Authentication** → **Si
 
 | Email (chỉ là tên đăng nhập)  | Password                                                  |
 |-------------------------------|-----------------------------------------------------------|
-| `anh@tuiyeuchip.app`          | Mật khẩu riêng của anh, **6–8 ký tự chữ/số** (VD: `chip2025`) |
+| `khang@tuiyeuchip.app`          | Mật khẩu riêng của anh, **6–8 ký tự chữ/số** (VD: `chip2025`) |
 | `chip@tuiyeuchip.app`         | Mã của em, **tối thiểu 6 ký tự** (VD: `676767`), hoặc ngày yêu nhau dạng 8 số `ddmmyyyy` (VD: `01012025`) |
 
 > Mật khẩu cũ `1234` quá ngắn, Firebase bắt buộc tối thiểu 6 ký tự.
@@ -38,7 +38,7 @@ service cloud.firestore {
   match /databases/{database}/documents {
     match /scrapbooks/{docId} {
       allow read, write: if request.auth != null
-        && request.auth.token.email in ['anh@tuiyeuchip.app', 'chip@tuiyeuchip.app'];
+        && request.auth.token.email in ['khang@tuiyeuchip.app', 'chip@tuiyeuchip.app'];
     }
     match /{document=**} {
       allow read, write: if false;
