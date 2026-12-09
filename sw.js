@@ -6,7 +6,7 @@
 // - Dữ liệu Firebase (đăng nhập, Firestore) KHÔNG bao giờ được lưu lại.
 // Đổi CACHE_VERSION mỗi khi muốn xoá toàn bộ bộ nhớ đệm cũ.
 // =========================================================================
-const CACHE_VERSION = "goc-nho-v2";
+const CACHE_VERSION = "goc-nho-v3";
 
 const APP_SHELL = [
   "./",
