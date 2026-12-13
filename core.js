@@ -342,7 +342,8 @@ const DEFAULT_DATA = {
     }
   ],
   playlist: DEFAULT_PLAYLIST,
-  notifications: []
+  notifications: [],
+  aboutHim: []
 };
 
 // =========================================================================
@@ -420,7 +421,8 @@ function listenToCloudData() {
           coupons: Array.isArray(remote.coupons) ? remote.coupons : DEFAULT_COUPONS,
           memories: Array.isArray(remote.memories) ? remote.memories : DEFAULT_DATA.memories,
           playlist: Array.isArray(remote.playlist) ? remote.playlist : DEFAULT_PLAYLIST,
-          notifications: Array.isArray(remote.notifications) ? remote.notifications : []
+          notifications: Array.isArray(remote.notifications) ? remote.notifications : [],
+          aboutHim: Array.isArray(remote.aboutHim) ? remote.aboutHim : []
         };
       } else {
         saveAppData();
@@ -450,7 +452,8 @@ function loadLocalFallback() {
         pokemonCards: Array.isArray(parsed.pokemonCards) ? parsed.pokemonCards : [],
         coupons: Array.isArray(parsed.coupons) ? parsed.coupons : DEFAULT_COUPONS,
         playlist: Array.isArray(parsed.playlist) ? parsed.playlist : DEFAULT_PLAYLIST,
-        notifications: Array.isArray(parsed.notifications) ? parsed.notifications : []
+        notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
+        aboutHim: Array.isArray(parsed.aboutHim) ? parsed.aboutHim : []
       };
     } catch (e) {}
   }
@@ -829,6 +832,7 @@ function refreshAllUI() {
   if (typeof updateMysteryDeckStats === "function") updateMysteryDeckStats();
   if (typeof renderAdminManageList === "function") renderAdminManageList();
   if (typeof syncMusicPlaylistUI === "function") syncMusicPlaylistUI();
+  if (typeof renderAboutHimSection === "function") renderAboutHimSection();
   if (typeof renderBookToc === "function") renderBookToc();
   renderAdminNotifications();
   lucide.createIcons();
