@@ -16,6 +16,88 @@ let isRenderingTopicPanel = false;
 let topicNewItemDraft = "";
 const TOPIC_COLLAPSE_LIMIT = 6;
 
+// -------------------------------------------------------------------------
+// HAI CUỐN SỔ DÙNG CHUNG MỘT BỘ CODE:
+//   "em"  : Tất Tần Tật Về Em  (dữ liệu "topics")         – anh viết
+//   "anh" : Tất Tần Tật Về Anh (dữ liệu "aboutHimTopics") – em viết
+// Các biến trạng thái ở trên (tab đang mở, ô tìm, bản nháp...) được cất riêng
+// cho từng cuốn và đổi qua lại bằng setNotebookCtx().
+// -------------------------------------------------------------------------
+const NOTEBOOK_CONTEXTS = {
+  em: {
+    dataKey: "topics",
+    tabsId: "topic-tabs-bar",
+    panelId: "active-topic-panel",
+    idPrefix: "",
+    canEdit: () => isEditingAllowed()
+  },
+  anh: {
+    dataKey: "aboutHimTopics",
+    tabsId: "abouthim-tabs-bar",
+    panelId: "abouthim-topic-panel",
+    idPrefix: "abouthim-",
+    canEdit: () => typeof userRole !== "undefined" && userRole === "gf"
+  }
+};
+let notebookCtx = "em";
+const notebookSavedStates = {};
+
+function getNotebookConfig() {
+  return NOTEBOOK_CONTEXTS[notebookCtx];
+}
+
+function getNotebookTopics() {
+  const key = getNotebookConfig().dataKey;
+  if (!Array.isArray(appData[key])) appData[key] = [];
+  return appData[key];
+}
+
+function setNotebookCtx(ctx) {
+  if (!NOTEBOOK_CONTEXTS[ctx] || ctx === notebookCtx) return;
+  notebookSavedStates[notebookCtx] = {
+    activeTopicId,
+    activeSubGroupFilter,
+    expandedTopicIds,
+    topicSearchQuery,
+    selectedNewItemGroup,
+    shouldRefocusTopicInput,
+    topicNewItemDraft
+  };
+  const next = notebookSavedStates[ctx] || {
+    activeTopicId: "",
+    activeSubGroupFilter: "ALL",
+    expandedTopicIds: new Set(),
+    topicSearchQuery: "",
+    selectedNewItemGroup: "",
+    shouldRefocusTopicInput: false,
+    topicNewItemDraft: ""
+  };
+  activeTopicId = next.activeTopicId;
+  activeSubGroupFilter = next.activeSubGroupFilter;
+  expandedTopicIds = next.expandedTopicIds;
+  topicSearchQuery = next.topicSearchQuery;
+  selectedNewItemGroup = next.selectedNewItemGroup;
+  shouldRefocusTopicInput = next.shouldRefocusTopicInput;
+  topicNewItemDraft = next.topicNewItemDraft;
+  notebookCtx = ctx;
+}
+
+// Gắn "setNotebookCtx('...')" vào đầu mọi sự kiện trong HTML vừa dựng,
+// để bấm nút ở cuốn nào thì xử lý đúng dữ liệu của cuốn đó.
+function bindNotebookCtx(html, ctx) {
+  return html.replace(/\bon(click|input|change|keydown|focus|blur)="/g, `on$1="setNotebookCtx('${ctx}');`);
+}
+
+// Vẽ cả hai cuốn sổ; giữ nguyên cuốn đang được thao tác
+function renderTopicsSection() {
+  const prev = notebookCtx;
+  Object.keys(NOTEBOOK_CONTEXTS).forEach((ctx) => {
+    setNotebookCtx(ctx);
+    renderNotebookPanel(ctx === prev);
+  });
+  setNotebookCtx(prev);
+}
+
 function safeDecode(str) {
   try {
     return decodeURIComponent(str);
@@ -113,17 +195,28 @@ function renderSingleTopicCardHtml(topicId, entry, idx, totalInTopic, isLastOddC
   `;
 }
 
-function renderTopicsSection() {
-  const topics = appData.topics || [];
-  const tabsBar = document.getElementById("topic-tabs-bar");
-  const panel = document.getElementById("active-topic-panel");
-  const isEdit = isEditingAllowed();
+function renderNotebookPanel(allowRefocus) {
+  const cfg = getNotebookConfig();
+  const idp = cfg.idPrefix;
+  const topics = getNotebookTopics();
+  const tabsBar = document.getElementById(cfg.tabsId);
+  const panel = document.getElementById(cfg.panelId);
+  if (!tabsBar || !panel) return;
+  const isEdit = cfg.canEdit();
+
+  if (notebookCtx === "anh") {
+    const addTopicBtn = document.getElementById("abouthim-add-topic-btn");
+    const hintEl = document.getElementById("about-him-admin-hint");
+    const isAdmin = typeof isEditingAllowed === "function" && isEditingAllowed();
+    if (addTopicBtn) addTopicBtn.classList.toggle("hidden", !isEdit);
+    if (hintEl) hintEl.classList.toggle("hidden", !isAdmin);
+  }
 
   if (topics.length === 0) {
     tabsBar.innerHTML = "";
     panel.innerHTML = `
       <div class="text-center py-8 text-gray-400 text-xs">
-        Chưa có mục ghi chép nào. ${isEdit ? "Bấm '+ Thêm Mục Mới' ở góc trên để tạo nhé!" : ""}
+        Chưa có mục ghi chép nào. ${isEdit ? "Bấm “Thêm Mục Mới” ở góc trên để tạo nhé!" : ""}
       </div>
     `;
     return;
@@ -158,6 +251,7 @@ function renderTopicsSection() {
       `;
     })
     .join("");
+  tabsBar.innerHTML = bindNotebookCtx(tabsBar.innerHTML, notebookCtx);
 
   const activeTopic = topics[activeIndex];
   const rawItems = activeTopic.items || [];
@@ -338,7 +432,7 @@ function renderTopicsSection() {
         <i data-lucide="search" class="w-3.5 h-3.5 text-pink-400 absolute left-3 top-1/2 -translate-y-1/2"></i>
         <input
           type="text"
-          id="topic-quick-search"
+          id="${idp}topic-quick-search"
           value="${escapeHtml(topicSearchQuery)}"
           oninput="handleTopicSearch(this.value)"
           placeholder="Tìm nhanh trong ${normalizedItems.length} điều của mục này..."
@@ -485,7 +579,7 @@ function renderTopicsSection() {
     groupList.length > 0
       ? `
       <select
-        id="new-topic-item-group"
+        id="${idp}new-topic-item-group"
         onchange="selectedNewItemGroup = this.value"
         class="px-2.5 py-2 rounded-xl border border-pink-200 text-xs font-semibold text-pink-700 bg-pink-50/60 focus:outline-none focus:border-pink-500 shrink-0"
       >
@@ -508,7 +602,7 @@ function renderTopicsSection() {
         ${groupSelectHtml}
         <input
           type="text"
-          id="new-topic-item-input"
+          id="${idp}new-topic-item-input"
           value="${escapeHtml(topicNewItemDraft)}"
           oninput="topicNewItemDraft = this.value"
           onfocus="shouldRefocusTopicInput = true"
@@ -529,7 +623,7 @@ function renderTopicsSection() {
     : "";
 
   isRenderingTopicPanel = true;
-  panel.innerHTML = `
+  panel.innerHTML = bindNotebookCtx(`
     <div>
       <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
         <div class="flex items-center gap-2">
@@ -546,17 +640,21 @@ function renderTopicsSection() {
       ${expandToggleHtml}
       ${addItemFormHtml}
     </div>
-  `;
+  `, notebookCtx);
   lucide.createIcons();
 
+  if (!allowRefocus) {
+    isRenderingTopicPanel = false;
+    return;
+  }
   if (topicSearchQuery) {
-    const searchEl = document.getElementById("topic-quick-search");
+    const searchEl = document.getElementById(idp + "topic-quick-search");
     if (searchEl) {
       searchEl.focus();
       searchEl.setSelectionRange(searchEl.value.length, searchEl.value.length);
     }
   } else if (shouldRefocusTopicInput) {
-    const newInput = document.getElementById("new-topic-item-input");
+    const newInput = document.getElementById(idp + "new-topic-item-input");
     if (newInput) {
       newInput.focus();
       newInput.setSelectionRange(newInput.value.length, newInput.value.length);
@@ -602,7 +700,7 @@ function handleTopicSearch(val) {
 }
 
 async function quickAssignTopicItemGroup(topicId, index, newGroup) {
-  const topic = appData.topics.find((t) => t.id === topicId);
+  const topic = getNotebookTopics().find((t) => t.id === topicId);
   if (!topic || !topic.items[index]) return;
 
   const current = normalizeTopicItem(topic.items[index]);
@@ -611,7 +709,7 @@ async function quickAssignTopicItemGroup(topicId, index, newGroup) {
 }
 
 async function addTopicSubGroup(topicId) {
-  const topic = appData.topics.find((t) => t.id === topicId);
+  const topic = getNotebookTopics().find((t) => t.id === topicId);
   if (!topic) return;
 
   const dialogRes = await openCustomDialog({
@@ -632,7 +730,7 @@ async function addTopicSubGroup(topicId) {
 }
 
 async function editTopicSubGroup(topicId, encodedGroupName) {
-  const topic = appData.topics.find((t) => t.id === topicId);
+  const topic = getNotebookTopics().find((t) => t.id === topicId);
   if (!topic) return;
 
   const oldGroupName = safeDecode(encodedGroupName);
@@ -682,7 +780,7 @@ async function editTopicSubGroup(topicId, encodedGroupName) {
 }
 
 async function moveTopicSubGroup(topicId, encodedGroupName, direction) {
-  const topic = appData.topics.find((t) => t.id === topicId);
+  const topic = getNotebookTopics().find((t) => t.id === topicId);
   if (!topic) return;
 
   const groupName = safeDecode(encodedGroupName);
@@ -701,7 +799,7 @@ async function moveTopicSubGroup(topicId, encodedGroupName, direction) {
 }
 
 async function removeTopicSubGroup(topicId, encodedGroupName) {
-  const topic = appData.topics.find((t) => t.id === topicId);
+  const topic = getNotebookTopics().find((t) => t.id === topicId);
   if (!topic) return;
 
   const groupName = safeDecode(encodedGroupName);
@@ -728,7 +826,7 @@ async function removeTopicSubGroup(topicId, encodedGroupName) {
 }
 
 async function moveTopic(index, direction) {
-  const topics = appData.topics || [];
+  const topics = getNotebookTopics();
   const targetIndex = index + direction;
   if (targetIndex < 0 || targetIndex >= topics.length) return;
 
@@ -740,7 +838,7 @@ async function moveTopic(index, direction) {
 }
 
 async function moveTopicItem(topicId, index, direction) {
-  const topic = appData.topics.find((t) => t.id === topicId);
+  const topic = getNotebookTopics().find((t) => t.id === topicId);
   if (!topic || !Array.isArray(topic.items)) return;
 
   const targetIndex = index + direction;
@@ -754,8 +852,9 @@ async function moveTopicItem(topicId, index, direction) {
 }
 
 async function addTopicItem(topicId) {
-  const input = document.getElementById("new-topic-item-input");
-  const groupSelect = document.getElementById("new-topic-item-group");
+  const idp = getNotebookConfig().idPrefix;
+  const input = document.getElementById(idp + "new-topic-item-input");
+  const groupSelect = document.getElementById(idp + "new-topic-item-group");
   if (!input) return;
 
   const text = input.value.trim();
@@ -766,7 +865,7 @@ async function addTopicItem(topicId) {
 
   const group = groupSelect ? groupSelect.value : "";
 
-  const topic = appData.topics.find((t) => t.id === topicId);
+  const topic = getNotebookTopics().find((t) => t.id === topicId);
   if (!topic) return;
 
   topic.items = topic.items || [];
@@ -774,6 +873,10 @@ async function addTopicItem(topicId) {
     topic.items.push({ text, group });
   } else {
     topic.items.push(text);
+  }
+
+  if (notebookCtx === "anh" && typeof pushGfActivity === "function") {
+    pushGfActivity("about-him", `Em vừa viết thêm về anh (${topic.name}): "${text.slice(0, 80)}"`);
   }
 
   expandedTopicIds.add(topicId);
@@ -784,7 +887,7 @@ async function addTopicItem(topicId) {
 }
 
 async function editTopicItem(topicId, index) {
-  const topic = appData.topics.find((t) => t.id === topicId);
+  const topic = getNotebookTopics().find((t) => t.id === topicId);
   if (!topic || !topic.items[index]) return;
 
   const current = normalizeTopicItem(topic.items[index]);
@@ -808,7 +911,7 @@ async function editTopicItem(topicId, index) {
 }
 
 async function deleteTopicItem(topicId, index) {
-  const topic = appData.topics.find((t) => t.id === topicId);
+  const topic = getNotebookTopics().find((t) => t.id === topicId);
   if (!topic) return;
   topic.items.splice(index, 1);
   await saveAppData();
@@ -841,7 +944,7 @@ function selectTopicIcon(ic) {
 function openTopicModal(topicId = null) {
   document.getElementById("edit-topic-id").value = topicId || "";
   if (topicId) {
-    const topic = appData.topics.find((t) => t.id === topicId);
+    const topic = getNotebookTopics().find((t) => t.id === topicId);
     if (!topic) return;
     document.getElementById("topic-modal-title").innerHTML = `<i data-lucide="pencil" class="w-5 h-5"></i> Chỉnh Sửa Mục`;
     document.getElementById("input-topic-name").value = topic.name || "";
@@ -863,19 +966,19 @@ async function saveTopic() {
   const name = document.getElementById("input-topic-name").value.trim();
   const editId = document.getElementById("edit-topic-id").value;
   if (!name) {
-    alert("Anh nhớ nhập tên mục nhé!");
+    alert("Nhớ nhập tên mục nhé!");
     return;
   }
 
   if (editId) {
-    const topic = appData.topics.find((t) => t.id === editId);
+    const topic = getNotebookTopics().find((t) => t.id === editId);
     if (topic) {
       topic.name = name;
       topic.icon = selectedTopicIcon;
     }
   } else {
     const newId = "topic_" + Date.now();
-    appData.topics.push({
+    getNotebookTopics().push({
       id: newId,
       name,
       icon: selectedTopicIcon,
@@ -891,8 +994,8 @@ async function saveTopic() {
 }
 
 async function deleteTopic(topicId) {
-  if (!confirm("Xóa mục này sẽ xóa toàn bộ ghi chú bên trong nó. Anh chắc chắn chứ?")) return;
-  appData.topics = appData.topics.filter((t) => t.id !== topicId);
+  if (!confirm("Xóa mục này sẽ xóa toàn bộ ghi chú bên trong nó. Chắc chắn chứ?")) return;
+  appData[getNotebookConfig().dataKey] = getNotebookTopics().filter((t) => t.id !== topicId);
   await saveAppData();
 }
 

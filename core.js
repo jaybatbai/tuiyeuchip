@@ -217,6 +217,35 @@ function closeCustomDialog(result) {
 // =========================================================================
 // DỮ LIỆU MẶC ĐỊNH BAN ĐẦU
 // =========================================================================
+// Cuốn sổ "Tất Tần Tật Về Anh" (em viết). Nếu có ghi chú từ bản cũ của
+// chương V (appData.aboutHim) thì chuyển sang đây, không mất dòng nào.
+function buildDefaultAboutHimTopics(oldEntries) {
+  const topics = [
+    { id: "ah_info", name: "Thông tin cá nhân", icon: "✨", groups: [], items: [] },
+    { id: "ah_nicknames", name: "Tên gọi & Biệt danh", icon: "🏷️", groups: [], items: [] },
+    { id: "ah_food", name: "Sở thích ăn uống", icon: "🍜", groups: [], items: [] },
+    { id: "ah_habits", name: "Thú vui & Thói quen", icon: "🎮", groups: [], items: [] }
+  ];
+  const entries = Array.isArray(oldEntries) ? oldEntries : [];
+  if (entries.length === 0) return topics;
+
+  const byId = Object.fromEntries(topics.map((t) => [t.id, t]));
+  const extra = { id: "ah_notes", name: "Em ghi chú thêm", icon: "💬", groups: [], items: [] };
+  entries.forEach((e) => {
+    const text = String((e && e.text) || "").trim();
+    if (!text) return;
+    const group = String((e && e.group) || "");
+    if (group === "Thói quen của anh") byId.ah_habits.items.push(text);
+    else if (group === "Món anh thích") byId.ah_food.items.push(text);
+    else {
+      if (group && !extra.groups.includes(group)) extra.groups.push(group);
+      extra.items.push(group ? { text, group } : text);
+    }
+  });
+  if (extra.items.length > 0) topics.push(extra);
+  return topics;
+}
+
 const DEFAULT_TOPICS = [
   {
     id: "topic_nicknames",
@@ -343,7 +372,8 @@ const DEFAULT_DATA = {
   ],
   playlist: DEFAULT_PLAYLIST,
   notifications: [],
-  aboutHim: []
+  aboutHim: [],
+  aboutHimTopics: buildDefaultAboutHimTopics([])
 };
 
 // =========================================================================
@@ -422,7 +452,10 @@ function listenToCloudData() {
           memories: Array.isArray(remote.memories) ? remote.memories : DEFAULT_DATA.memories,
           playlist: Array.isArray(remote.playlist) ? remote.playlist : DEFAULT_PLAYLIST,
           notifications: Array.isArray(remote.notifications) ? remote.notifications : [],
-          aboutHim: Array.isArray(remote.aboutHim) ? remote.aboutHim : []
+          aboutHim: Array.isArray(remote.aboutHim) ? remote.aboutHim : [],
+          aboutHimTopics: Array.isArray(remote.aboutHimTopics)
+            ? remote.aboutHimTopics
+            : buildDefaultAboutHimTopics(remote.aboutHim)
         };
       } else {
         saveAppData();
@@ -453,7 +486,10 @@ function loadLocalFallback() {
         coupons: Array.isArray(parsed.coupons) ? parsed.coupons : DEFAULT_COUPONS,
         playlist: Array.isArray(parsed.playlist) ? parsed.playlist : DEFAULT_PLAYLIST,
         notifications: Array.isArray(parsed.notifications) ? parsed.notifications : [],
-        aboutHim: Array.isArray(parsed.aboutHim) ? parsed.aboutHim : []
+        aboutHim: Array.isArray(parsed.aboutHim) ? parsed.aboutHim : [],
+        aboutHimTopics: Array.isArray(parsed.aboutHimTopics)
+          ? parsed.aboutHimTopics
+          : buildDefaultAboutHimTopics(parsed.aboutHim)
       };
     } catch (e) {}
   }
@@ -832,7 +868,6 @@ function refreshAllUI() {
   if (typeof updateMysteryDeckStats === "function") updateMysteryDeckStats();
   if (typeof renderAdminManageList === "function") renderAdminManageList();
   if (typeof syncMusicPlaylistUI === "function") syncMusicPlaylistUI();
-  if (typeof renderAboutHimSection === "function") renderAboutHimSection();
   if (typeof renderBookToc === "function") renderBookToc();
   renderAdminNotifications();
   lucide.createIcons();

@@ -6,7 +6,7 @@
 // - Dữ liệu Firebase (đăng nhập, Firestore) KHÔNG bao giờ được lưu lại.
 // Đổi CACHE_VERSION mỗi khi muốn xoá toàn bộ bộ nhớ đệm cũ.
 // =========================================================================
-const CACHE_VERSION = "goc-nho-v6";
+const CACHE_VERSION = "goc-nho-v7";
 
 const APP_SHELL = [
   "./",
@@ -17,7 +17,6 @@ const APP_SHELL = [
   "./features-memories.js",
   "./feature-music.js",
   "./feature-binder.js",
-  "./feature-about-him.js",
   "./feature-book.js",
   "./feature-extras.js",
   "./manifest.webmanifest",
