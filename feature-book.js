@@ -53,6 +53,19 @@ const BOOK_CHAPTERS = [
     accentBg: "from-amber-50 to-rose-50",
     accentBorder: "border-amber-200 hover:border-amber-400",
     badgeClass: "bg-amber-100 text-amber-800"
+  },
+  {
+    id: "abouthim",
+    elementId: "chapter-abouthim",
+    roman: "Chương V",
+    chapterNumber: 5,
+    icon: "💙",
+    title: "Tất Tần Tật Về Anh",
+    shortTitle: "Tất Tần Tật Về Anh 💙",
+    desc: "Trang dành riêng cho em, ghi lại mọi điều em biết về anh...",
+    accentBg: "from-sky-50 to-pink-50",
+    accentBorder: "border-sky-200 hover:border-sky-400",
+    badgeClass: "bg-sky-100 text-sky-700"
   }
 ];
 
@@ -141,6 +154,10 @@ function getAdminChapterStats(chapterId) {
     const memories = Array.isArray(appData.memories) ? appData.memories : [];
     return `${memories.length} thẻ`;
   }
+  if (chapterId === "abouthim") {
+    const entries = Array.isArray(appData.aboutHim) ? appData.aboutHim : [];
+    return `${entries.length} dòng em viết`;
+  }
   return "";
 }
 
@@ -170,7 +187,8 @@ function renderBookToc() {
   const visitedCount = visitedChaptersInSession.size;
   const allExplored = !isEdit && visitedCount >= totalChapters;
 
-  grid.innerHTML = BOOK_CHAPTERS.map((ch) => {
+  grid.innerHTML = BOOK_CHAPTERS.map((ch, chIdx) => {
+    const spanFullRow = totalChapters % 2 === 1 && chIdx === totalChapters - 1 ? "sm:col-span-2" : "";
     const isVisited = !isEdit && visitedChaptersInSession.has(ch.id);
     let badgeHtml = "";
 
@@ -187,7 +205,7 @@ function renderBookToc() {
       <button
         type="button"
         onclick="openBookChapter('${ch.id}')"
-        class="group text-left p-4 rounded-2xl bg-gradient-to-br ${ch.accentBg} border-2 ${ch.accentBorder} shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden"
+        class="${spanFullRow} group text-left p-4 rounded-2xl bg-gradient-to-br ${ch.accentBg} border-2 ${ch.accentBorder} shadow-xs hover:shadow-md transition-all flex flex-col justify-between relative overflow-hidden"
       >
         <div>
           <div class="flex items-center justify-between gap-2 mb-2 min-h-[20px]">

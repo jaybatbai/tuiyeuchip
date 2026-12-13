@@ -24,7 +24,7 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@1.89.0"></script>
   <!-- Custom CSS -->
-  <link rel="stylesheet" href="style.css?v=20261209c" />
+  <link rel="stylesheet" href="style.css?v=20261213a" />
 </head>
 <body class="min-h-screen relative pb-28">
 
@@ -444,6 +444,36 @@
           </div>
 
           <div id="book-bottom-bar-memories"></div>
+        </div>
+      </section>
+
+      <!-- ============================================================== -->
+      <!-- TRANG 5 (CHƯƠNG V): TẤT TẦN TẬT VỀ ANH (EM VIẾT)                 -->
+      <!-- ============================================================== -->
+      <section id="chapter-abouthim" class="hidden mb-10">
+        <div class="book-page-sheet p-5 sm:p-6">
+          <div id="book-top-bar-abouthim"></div>
+
+          <div class="flex flex-wrap items-center justify-between gap-2 mb-4">
+            <div>
+              <h3 class="font-handwriting text-3xl font-bold text-sky-600 flex items-center gap-2">
+                Tất Tần Tật Về Anh&nbsp;💙
+              </h3>
+              <p class="text-xs text-sky-800/70">Trang này là của em: viết gì về anh cũng được</p>
+            </div>
+            <button id="about-him-add-btn" type="button" onclick="addAboutHimEntry()" class="hidden px-3.5 py-1.5 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm hover:bg-sky-600 transition flex items-center gap-1">
+              <i data-lucide="pen-line" class="w-3.5 h-3.5"></i> Viết thêm về anh
+            </button>
+          </div>
+
+          <p id="about-him-admin-hint" class="hidden mb-3 text-[11px] text-sky-700 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2">
+            Đây là trang em tự viết về anh. Anh chỉ đọc và thả tim 💙 được thôi nhé.
+          </p>
+
+          <div id="about-him-filters" class="flex flex-wrap items-center gap-2 mb-4"></div>
+          <div id="about-him-list" class="space-y-2.5 min-h-[120px]"></div>
+
+          <div id="book-bottom-bar-abouthim"></div>
         </div>
       </section>
 
@@ -921,12 +951,13 @@
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@4.6.0/tsparticles.slim.bundle.min.js"></script>
   <!-- Modular App Scripts -->
-  <script src="core.js?v=20261209c"></script>
-  <script src="features-notebook.js?v=20261209c"></script>
-  <script src="features-memories.js?v=20261209c"></script>
-  <script src="feature-music.js?v=20261209c"></script>
-  <script src="feature-binder.js?v=20261209c"></script>
-  <script src="feature-book.js?v=20261209c"></script>
-  <script src="feature-extras.js?v=20261209c"></script>
+  <script src="core.js?v=20261213a"></script>
+  <script src="features-notebook.js?v=20261213a"></script>
+  <script src="features-memories.js?v=20261213a"></script>
+  <script src="feature-music.js?v=20261213a"></script>
+  <script src="feature-binder.js?v=20261213a"></script>
+  <script src="feature-about-him.js?v=20261213a"></script>
+  <script src="feature-book.js?v=20261213a"></script>
+  <script src="feature-extras.js?v=20261213a"></script>
 </body>
 </html>
