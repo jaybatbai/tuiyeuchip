@@ -155,8 +155,9 @@ function getAdminChapterStats(chapterId) {
     return `${memories.length} thẻ`;
   }
   if (chapterId === "abouthim") {
-    const entries = Array.isArray(appData.aboutHim) ? appData.aboutHim : [];
-    return `${entries.length} dòng em viết`;
+    const topics = Array.isArray(appData.aboutHimTopics) ? appData.aboutHimTopics : [];
+    const totalItems = topics.reduce((sum, t) => sum + ((t.items && t.items.length) || 0), 0);
+    return `${topics.length} mục • ${totalItems} điều em viết`;
   }
   return "";
 }

@@ -24,7 +24,7 @@
   <!-- Lucide Icons -->
   <script src="https://unpkg.com/lucide@1.89.0"></script>
   <!-- Custom CSS -->
-  <link rel="stylesheet" href="style.css?v=20261213a" />
+  <link rel="stylesheet" href="style.css?v=20261213b" />
 </head>
 <body class="min-h-screen relative pb-28">
 
@@ -138,7 +138,7 @@
             <button onclick="openMemoryModal()" class="px-3.5 py-2 rounded-xl bg-gradient-to-r from-pink-500 to-rose-500 text-white text-xs font-bold shadow hover:opacity-95 transition flex items-center gap-1.5">
               <i data-lucide="plus-circle" class="w-4 h-4"></i> Thêm Thẻ Bí Mật
             </button>
-            <button onclick="openTopicModal()" class="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold hover:bg-amber-100 transition flex items-center gap-1.5">
+            <button onclick="setNotebookCtx('em'); openTopicModal()" class="px-3.5 py-2 rounded-xl bg-amber-50 text-amber-700 border border-amber-200 text-xs font-bold hover:bg-amber-100 transition flex items-center gap-1.5">
               <i data-lucide="folder-plus" class="w-4 h-4"></i> Thêm Mục Ghi Chép
             </button>
             <button onclick="openBulkPokemonModal()" class="px-3.5 py-2 rounded-xl bg-fuchsia-50 text-fuchsia-700 border border-fuchsia-200 text-xs font-bold hover:bg-fuchsia-100 transition flex items-center gap-1.5">
@@ -305,7 +305,7 @@
               </h3>
               <p class="text-xs text-pink-800/70">Những mảnh ghép nhỏ tạo nên cô gái của anh</p>
             </div>
-            <button onclick="openTopicModal()" class="admin-control hidden px-3.5 py-1.5 rounded-full bg-pink-500 text-white text-xs font-bold shadow-sm hover:bg-pink-600 transition flex items-center gap-1">
+            <button onclick="setNotebookCtx('em'); openTopicModal()" class="admin-control hidden px-3.5 py-1.5 rounded-full bg-pink-500 text-white text-xs font-bold shadow-sm hover:bg-pink-600 transition flex items-center gap-1">
               <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm Mục Mới
             </button>
           </div>
@@ -461,17 +461,20 @@
               </h3>
               <p class="text-xs text-sky-800/70">Trang này là của em: viết gì về anh cũng được</p>
             </div>
-            <button id="about-him-add-btn" type="button" onclick="addAboutHimEntry()" class="hidden px-3.5 py-1.5 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm hover:bg-sky-600 transition flex items-center gap-1">
-              <i data-lucide="pen-line" class="w-3.5 h-3.5"></i> Viết thêm về anh
+            <button id="abouthim-add-topic-btn" type="button" onclick="setNotebookCtx('anh'); openTopicModal()" class="hidden px-3.5 py-1.5 rounded-full bg-sky-500 text-white text-xs font-bold shadow-sm hover:bg-sky-600 transition flex items-center gap-1">
+              <i data-lucide="plus" class="w-3.5 h-3.5"></i> Thêm Mục Mới
             </button>
           </div>
 
           <p id="about-him-admin-hint" class="hidden mb-3 text-[11px] text-sky-700 bg-sky-50 border border-sky-100 rounded-xl px-3 py-2">
-            Đây là trang em tự viết về anh. Anh chỉ đọc và thả tim 💙 được thôi nhé.
+            Đây là cuốn sổ em tự viết về anh, anh chỉ đọc được thôi nhé 💙
           </p>
 
-          <div id="about-him-filters" class="flex flex-wrap items-center gap-2 mb-4"></div>
-          <div id="about-him-list" class="space-y-2.5 min-h-[120px]"></div>
+          <!-- Topic Tabs Bar (dùng chung code với "Tất Tần Tật Về Em") -->
+          <div id="abouthim-tabs-bar" class="flex flex-wrap items-center gap-2 pb-3 mb-4 border-b border-pink-100"></div>
+
+          <!-- Active Topic Content Card -->
+          <div id="abouthim-topic-panel" class="min-h-[160px]"></div>
 
           <div id="book-bottom-bar-abouthim"></div>
         </div>
@@ -951,13 +954,12 @@
   <script src="https://cdn.jsdelivr.net/npm/page-flip@2.0.7/dist/js/page-flip.browser.js"></script>
   <script src="https://cdn.jsdelivr.net/npm/@tsparticles/slim@4.6.0/tsparticles.slim.bundle.min.js"></script>
   <!-- Modular App Scripts -->
-  <script src="core.js?v=20261213a"></script>
-  <script src="features-notebook.js?v=20261213a"></script>
-  <script src="features-memories.js?v=20261213a"></script>
-  <script src="feature-music.js?v=20261213a"></script>
-  <script src="feature-binder.js?v=20261213a"></script>
-  <script src="feature-about-him.js?v=20261213a"></script>
-  <script src="feature-book.js?v=20261213a"></script>
-  <script src="feature-extras.js?v=20261213a"></script>
+  <script src="core.js?v=20261213b"></script>
+  <script src="features-notebook.js?v=20261213b"></script>
+  <script src="features-memories.js?v=20261213b"></script>
+  <script src="feature-music.js?v=20261213b"></script>
+  <script src="feature-binder.js?v=20261213b"></script>
+  <script src="feature-book.js?v=20261213b"></script>
+  <script src="feature-extras.js?v=20261213b"></script>
 </body>
 </html>
