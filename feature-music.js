@@ -91,6 +91,9 @@ function createHowlerAudio() {
     },
     get duration() {
       return howl ? howl.duration() || 0 : 0;
+    },
+    get isReallyPlaying() {
+      return Boolean(howl && howl.playing());
     }
   };
 }
@@ -164,6 +167,7 @@ function createYouTubePlayer() {
           handleTrackEnded();
         } else if (event.data === YT.PlayerState.PLAYING) {
           isMusicPlaying = true;
+          disarmTapToPlay();
           clearMusicError();
           updatePlayButtonsUI();
         } else if (event.data === YT.PlayerState.BUFFERING) {
@@ -227,11 +231,82 @@ function startMusicOnUnlock() {
   if (playlist.length === 0) return;
   currentTrackIndex = 0;
   const track = playlist[0];
+  scheduleAutoplayCheck();
   if (track.type === "youtube" && (!ytPlayer || typeof ytPlayer.loadVideoById !== "function")) {
     pendingAutoPlay = true;
     return;
   }
   playTrackAt(0);
+}
+
+// -------------------------------------------------------------------------
+// TRÌNH DUYỆT CHẶN TỰ PHÁT NHẠC (hay gặp trên iPhone/Safari)
+// Sau vài giây nếu nhạc vẫn chưa thật sự phát, hiện lời nhắc
+// "Chạm để bật nhạc" và phát ngay ở lần chạm / bấm phím tiếp theo.
+// -------------------------------------------------------------------------
+let autoplayCheckTimer = null;
+let tapToPlayArmed = false;
+
+function isMusicReallyPlaying() {
+  const track = getPlaylist()[currentTrackIndex];
+  if (!track) return true; // không có gì để phát
+  if (track.type === "youtube" && track.youtubeId) {
+    try {
+      const st = ytPlayer && ytPlayer.getPlayerState ? ytPlayer.getPlayerState() : -1;
+      return st === YT.PlayerState.PLAYING || st === YT.PlayerState.BUFFERING;
+    } catch (e) {
+      return false;
+    }
+  }
+  if ("isReallyPlaying" in htmlAudio) return htmlAudio.isReallyPlaying;
+  return !htmlAudio.paused;
+}
+
+function scheduleAutoplayCheck() {
+  clearTimeout(autoplayCheckTimer);
+  autoplayCheckTimer = setTimeout(() => {
+    if (typeof userRole !== "undefined" && !userRole) return; // đã khoá lại
+    if (!isMusicReallyPlaying()) armTapToPlay();
+  }, 3000);
+}
+
+function showTapToPlayHint(show) {
+  const hint = document.getElementById("music-tap-hint");
+  if (hint) hint.classList.toggle("hidden", !show);
+}
+
+function armTapToPlay() {
+  isMusicPlaying = false;
+  updatePlayButtonsUI();
+  showTapToPlayHint(true);
+  if (tapToPlayArmed) return;
+  tapToPlayArmed = true;
+  document.addEventListener("click", onFirstGestureForMusic, true);
+  document.addEventListener("keydown", onFirstGestureForMusic, true);
+}
+
+function disarmTapToPlay() {
+  clearTimeout(autoplayCheckTimer);
+  showTapToPlayHint(false);
+  if (!tapToPlayArmed) return;
+  tapToPlayArmed = false;
+  document.removeEventListener("click", onFirstGestureForMusic, true);
+  document.removeEventListener("keydown", onFirstGestureForMusic, true);
+}
+
+function onFirstGestureForMusic(ev) {
+  const widget = document.getElementById("music-player-widget");
+  const insidePlayer = widget && ev.target instanceof Node && widget.contains(ev.target);
+  disarmTapToPlay();
+  // Bấm vào chính trình phát thì để nút của nó tự xử lý, tránh bật rồi tắt ngay
+  if (insidePlayer) return;
+  if (typeof userRole !== "undefined" && !userRole) return;
+  if (!isMusicReallyPlaying()) playTrackAt(currentTrackIndex);
+}
+
+function resumeMusicFromHint() {
+  disarmTapToPlay();
+  playTrackAt(currentTrackIndex);
 }
 
 function playTrackAt(index) {
@@ -265,6 +340,7 @@ function playTrackAt(index) {
       .play()
       .then(() => {
         isMusicPlaying = true;
+        disarmTapToPlay();
         updatePlayButtonsUI();
       })
       .catch(() => {
@@ -319,6 +395,7 @@ function togglePlayPause() {
 }
 
 function pauseMusic() {
+  disarmTapToPlay();
   isMusicPlaying = false;
   htmlAudio.pause();
   if (ytPlayer && typeof ytPlayer.pauseVideo === "function") {

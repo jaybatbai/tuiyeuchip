@@ -800,7 +800,8 @@ function enterApp() {
   applyRoleVisibility();
   refreshAllUI();
 
-  if (userRole === "gf" && typeof startMusicOnUnlock === "function") {
+  // Mở khoá xong là phát nhạc (cả em lẫn anh)
+  if (typeof startMusicOnUnlock === "function") {
     startMusicOnUnlock();
   }
 }
